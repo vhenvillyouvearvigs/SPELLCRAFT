@@ -34,9 +34,7 @@ export default function MonsterArena() {
         const Component = COMPONENTS[id];
         const monsterState = getMonsterState(id);
         return (
-          <div key={id} className={`monster-wrapper ${getSpellClass(id)}`}>
-            <Component state={monsterState} />
-          </div>
+          <Component key={id} state={monsterState} spellClass={getSpellClass(id)} />
         );
       })}
       {activeCast && (

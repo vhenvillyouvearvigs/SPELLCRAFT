@@ -20,25 +20,26 @@
 }
 
 .spell-target-shrinkify {
-  animation: shrink-monster 1.5s ease-in-out;
+  animation: shrink-monster 3s ease-in-out;
 }
 
 .spell-target-bubblify {
-  animation: bubble-lift 2s ease-in-out;
+  animation: bubble-lift 3s ease-in-out;
 }
 
 @keyframes shrink-monster {
   0% { transform: scale(1); }
-  30% { transform: scale(0.3); }
-  70% { transform: scale(0.3); }
+  15% { transform: scale(0.4); }
+  70% { transform: scale(0.4); }
+  85% { transform: scale(1.15); }
   100% { transform: scale(1); }
 }
 
 @keyframes bubble-lift {
   0% { transform: translateY(0); }
-  30% { transform: translateY(-40px); }
-  70% { transform: translateY(-40px); }
-  85% { transform: translateY(5px); }
+  20% { transform: translateY(-50px); }
+  65% { transform: translateY(-50px); }
+  80% { transform: translateY(8px); }
   100% { transform: translateY(0); }
 }
 

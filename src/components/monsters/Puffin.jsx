@@ -99,12 +99,12 @@ function buildShadow() {
 
 const BOX_SHADOW = buildShadow();
 
-export default function Puffin({ state = 'idle' }) {
+export default function Puffin({ state = 'idle', spellClass = '' }) {
   const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
 
   return (
     <div
-      className={`monster-container ${stateClass}`}
+      className={`monster-container ${stateClass} ${spellClass}`}
       style={{
         bottom: '280px',
         left: 'calc(40% - 30px)',

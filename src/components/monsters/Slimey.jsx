@@ -112,7 +112,7 @@ function buildShadow() {
 
 const BOX_SHADOW = buildShadow();
 
-export default function Slimey({ state = 'idle' }) {
+export default function Slimey({ state = 'idle', spellClass = '' }) {
   const [posX, setPosX] = useState(0);
   const [direction, setDirection] = useState(1); // 1 = right, -1 = left
   const dirRef = useRef(1);
@@ -141,7 +141,7 @@ export default function Slimey({ state = 'idle' }) {
 
   return (
     <div
-      className={`monster-container ${stateClass}`}
+      className={`monster-container ${stateClass} ${spellClass}`}
       style={{
         bottom: '60px',
         left: `calc(25% + ${posX}px)`,

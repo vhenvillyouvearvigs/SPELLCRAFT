@@ -101,7 +101,7 @@ function buildShadow() {
 
 const BOX_SHADOW = buildShadow();
 
-export default function Batty({ state = 'idle' }) {
+export default function Batty({ state = 'idle', spellClass = '' }) {
   const [posX, setPosX] = useState(0);
   const [direction, setDirection] = useState(1);
   const dirRef = useRef(1);
@@ -130,7 +130,7 @@ export default function Batty({ state = 'idle' }) {
 
   return (
     <div
-      className={`monster-container ${stateClass}`}
+      className={`monster-container ${stateClass} ${spellClass}`}
       style={{
         bottom: '160px',
         left: `calc(60% + ${posX}px)`,
