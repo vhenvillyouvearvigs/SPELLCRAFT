@@ -19,9 +19,6 @@ spell-website/
 ├── index.html
 ├── package.json
 ├── vite.config.js
-├── public/
-│   └── cursors/
-│       └── wand.cur          # Pixel wand cursor file
 ├── src/
 │   ├── main.jsx
 │   ├── App.jsx
@@ -46,7 +43,8 @@ spell-website/
 │   │   │   ├── Puffin.jsx     # Orange fire sprite + animations
 │   │   │   └── monsters.css   # Shared monster animation styles
 │   │   ├── effects/
-│   │   │   └── SpellEffects.jsx  # Visual effects overlay per spell
+│   │   │   ├── SpellEffects.jsx  # Visual effects overlay per spell
+│   │   │   └── SpellEffects.css  # Effect animations and styles
 │   │   ├── CastingArea.jsx    # Right panel: wand cursor + canvas
 │   │   ├── CastingArea.css
 │   │   ├── SpellResult.jsx    # Spell name popup on successful cast
@@ -1454,7 +1452,7 @@ export default function CastingArea() {
   width: 100%;
   height: 100%;
   position: relative;
-  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect x='26' y='2' width='3' height='3' fill='%23f5c842'/%3E%3Crect x='24' y='4' width='3' height='3' fill='%23f5c842'/%3E%3Crect x='22' y='6' width='3' height='3' fill='%23f5c842'/%3E%3Crect x='20' y='8' width='3' height='3' fill='%23d4a030'/%3E%3Crect x='18' y='10' width='3' height='3' fill='%23d4a030'/%3E%3Crect x='16' y='12' width='3' height='3' fill='%238B4513'/%3E%3Crect x='14' y='14' width='3' height='3' fill='%238B4513'/%3E%3Crect x='12' y='16' width='3' height='3' fill='%238B4513'/%3E%3Crect x='10' y='18' width='3' height='3' fill='%236B3410'/%3E%3Crect x='8' y='20' width='3' height='3' fill='%236B3410'/%3E%3Crect x='6' y='22' width='3' height='3' fill='%236B3410'/%3E%3Crect x='4' y='24' width='3' height='3' fill='%234a2508'/%3E%3C%3Csmall sparkles%3E%3Crect x='28' y='0' width='2' height='2' fill='%23fff'/%3E%3Crect x='30' y='4' width='2' height='2' fill='%23fff'/%3E%3Crect x='24' y='0' width='2' height='2' fill='%23fff'/%3E%3C/svg%3E") 4 28, crosshair;
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Crect x='26' y='2' width='3' height='3' fill='%23f5c842'/%3E%3Crect x='24' y='4' width='3' height='3' fill='%23f5c842'/%3E%3Crect x='22' y='6' width='3' height='3' fill='%23f5c842'/%3E%3Crect x='20' y='8' width='3' height='3' fill='%23d4a030'/%3E%3Crect x='18' y='10' width='3' height='3' fill='%23d4a030'/%3E%3Crect x='16' y='12' width='3' height='3' fill='%238B4513'/%3E%3Crect x='14' y='14' width='3' height='3' fill='%238B4513'/%3E%3Crect x='12' y='16' width='3' height='3' fill='%238B4513'/%3E%3Crect x='10' y='18' width='3' height='3' fill='%236B3410'/%3E%3Crect x='8' y='20' width='3' height='3' fill='%236B3410'/%3E%3Crect x='6' y='22' width='3' height='3' fill='%236B3410'/%3E%3Crect x='4' y='24' width='3' height='3' fill='%234a2508'/%3E%3Crect x='28' y='0' width='2' height='2' fill='%23fff'/%3E%3Crect x='30' y='4' width='2' height='2' fill='%23fff'/%3E%3Crect x='24' y='0' width='2' height='2' fill='%23fff'/%3E%3C/svg%3E") 4 28, crosshair;
 }
 
 .casting-canvas {
@@ -1540,11 +1538,7 @@ npm run dev
 
 Expected: Right panel has wand cursor. Draw a circle → "Bubblify!" appears. Draw random squiggles → trail fizzles out. Monsters react (hit target, others shocked).
 
-- [ ] **Step 4: Fix the wand cursor SVG**
-
-The inline SVG in step 1 has an intentional syntax issue in the sparkles section. Replace the cursor line in `CastingArea.css` with a clean data URI. Test that the cursor displays as a diagonal pixel wand.
-
-- [ ] **Step 5: Commit**
+- [ ] **Step 4: Commit**
 
 ```bash
 git add src/components/CastingArea.jsx src/components/CastingArea.css src/components/SpellResult.jsx src/components/SpellResult.css
@@ -1762,7 +1756,108 @@ function EffectVisual({ type }) {
 
 - [ ] **Step 3: Integrate effects into MonsterArena**
 
-Update `MonsterArena.jsx` to position the spell effect overlay near the target monster and apply the shrink effect to the monster container itself.
+Update `MonsterArena.jsx` to render the SpellEffects overlay and apply spell-specific CSS classes to the targeted monster container:
+
+```jsx
+// src/components/MonsterArena.jsx
+import { useSpell } from '../context/SpellContext';
+import Slimey from './monsters/Slimey';
+import Batty from './monsters/Batty';
+import Puffin from './monsters/Puffin';
+import SpellEffects from './effects/SpellEffects';
+import './MonsterArena.css';
+
+const MONSTERS = ['slimey', 'batty', 'puffin'];
+const COMPONENTS = { slimey: Slimey, batty: Batty, puffin: Puffin };
+
+// Approximate positions of each monster for effect overlay placement
+const MONSTER_POSITIONS = {
+  slimey: { left: 'calc(50% - 30px)', bottom: '60px' },
+  batty: { left: 'calc(50% - 35px)', bottom: '120px' },
+  puffin: { left: 'calc(50% - 30px)', bottom: '180px' },
+};
+
+export default function MonsterArena() {
+  const { state } = useSpell();
+  const { activeCast } = state;
+
+  function getMonsterState(monsterId) {
+    if (!activeCast) return 'idle';
+    if (activeCast.targetMonster === monsterId) return 'hit';
+    return 'shocked';
+  }
+
+  // Determine if the target monster should have a spell-specific class
+  // (e.g., shrinkify applies scale animation directly to the monster)
+  function getSpellClass(monsterId) {
+    if (!activeCast || activeCast.targetMonster !== monsterId) return '';
+    return `spell-target-${activeCast.spellId}`;
+  }
+
+  return (
+    <div className="monster-arena">
+      <div className="arena-ground" />
+      {MONSTERS.map(id => {
+        const Component = COMPONENTS[id];
+        return (
+          <div key={id} className={`monster-wrapper ${getSpellClass(id)}`}>
+            <Component state={getMonsterState(id)} />
+          </div>
+        );
+      })}
+      {/* Spell effect overlay positioned at the target monster */}
+      {activeCast && (
+        <div
+          className="effect-anchor"
+          style={{
+            position: 'absolute',
+            ...MONSTER_POSITIONS[activeCast.targetMonster],
+          }}
+        >
+          <SpellEffects />
+        </div>
+      )}
+    </div>
+  );
+}
+```
+
+Add to `MonsterArena.css`:
+
+```css
+/* Spell-specific animations applied to the monster container */
+.monster-wrapper {
+  position: relative;
+}
+
+.spell-target-shrinkify {
+  animation: shrink-monster 1.5s ease-in-out;
+}
+
+.spell-target-bubblify {
+  animation: bubble-lift 2s ease-in-out;
+}
+
+@keyframes shrink-monster {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.3); }
+  70% { transform: scale(0.3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes bubble-lift {
+  0% { transform: translateY(0); }
+  30% { transform: translateY(-40px); }
+  70% { transform: translateY(-40px); }
+  85% { transform: translateY(5px); }
+  100% { transform: translateY(0); }
+}
+
+.effect-anchor {
+  pointer-events: none;
+  z-index: 20;
+}
+```
 
 - [ ] **Step 4: Verify spell effects visually**
 
