@@ -14,7 +14,11 @@ export default function MonsterArena() {
 
   function getMonsterState(monsterId) {
     if (!activeCast) return 'idle';
-    if (activeCast.targetMonster === monsterId) return 'hit';
+    if (activeCast.targetMonster === monsterId) {
+      // Freeze stops the monster completely
+      if (activeCast.spellId === 'freezify') return 'frozen';
+      return 'hit';
+    }
     return 'shocked';
   }
 
@@ -28,9 +32,10 @@ export default function MonsterArena() {
       <div className="arena-ground" />
       {MONSTERS.map(id => {
         const Component = COMPONENTS[id];
+        const monsterState = getMonsterState(id);
         return (
           <div key={id} className={`monster-wrapper ${getSpellClass(id)}`}>
-            <Component state={getMonsterState(id)} />
+            <Component state={monsterState} />
           </div>
         );
       })}

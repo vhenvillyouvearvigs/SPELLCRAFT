@@ -3,6 +3,7 @@
 .monster-container {
   position: absolute;
   bottom: 60px;
+  transition: filter 0.3s;
 }
 
 .monster-sprite {
@@ -18,32 +19,53 @@
   100% { transform: translateY(0); }
 }
 
-/* --- Shocked (universal bristle/frazzle) --- */
+/* --- Shocked (universal bristle/frazzle) — longer, more dramatic --- */
 @keyframes shocked {
   0%   { transform: scale(1) translateY(0); }
-  20%  { transform: scale(1.3, 0.8) translateY(4px); }
-  50%  { transform: scale(0.85, 1.2) translateY(-10px); }
+  5%   { transform: scale(1.35, 0.7) translateY(6px); }
+  15%  { transform: scale(0.8, 1.3) translateY(-16px); }
+  25%  { transform: scale(1.2, 0.85) translateY(-8px); }
+  35%  { transform: scale(0.9, 1.15) translateY(-12px); }
+  50%  { transform: scale(1.1, 0.9) translateY(-4px); }
+  65%  { transform: scale(0.95, 1.05) translateY(-6px); }
+  80%  { transform: scale(1.02, 0.98) translateY(-2px); }
   100% { transform: scale(1) translateY(0); }
 }
 
 .monster-container.shocked {
-  animation: shocked 0.5s ease-in-out;
+  animation: shocked 2s ease-in-out;
+  filter: saturate(1.5) brightness(1.2);
 }
 
-/* --- Hit Flash --- */
+/* --- Hit Flash — longer, repeating strobe --- */
 @keyframes hit-flash {
   0%   { filter: brightness(1); }
-  10%  { filter: brightness(3); }
-  20%  { filter: brightness(1); }
-  35%  { filter: brightness(3); }
-  45%  { filter: brightness(1); }
-  60%  { filter: brightness(3); }
-  70%  { filter: brightness(1); }
+  5%   { filter: brightness(3) saturate(2); }
+  10%  { filter: brightness(0.5); }
+  15%  { filter: brightness(3) saturate(2); }
+  20%  { filter: brightness(0.5); }
+  25%  { filter: brightness(3) saturate(2); }
+  30%  { filter: brightness(1); }
+  35%  { filter: brightness(2.5) saturate(1.5); }
+  40%  { filter: brightness(0.7); }
+  45%  { filter: brightness(2.5) saturate(1.5); }
+  50%  { filter: brightness(1); }
   100% { filter: brightness(1); }
 }
 
 .monster-container.hit {
-  animation: hit-flash 0.6s ease-in-out;
+  animation: hit-flash 2s ease-in-out;
+}
+
+/* --- Frozen state: monster stops all animation --- */
+.monster-container.frozen .monster-sprite {
+  filter: brightness(1.3) saturate(0.3) hue-rotate(180deg);
+}
+.monster-container.frozen {
+  animation: none !important;
+}
+.monster-container.frozen > div {
+  animation: none !important;
 }
 
 /* --- Slide Left-Right --- */

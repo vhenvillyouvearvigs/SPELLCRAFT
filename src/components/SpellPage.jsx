@@ -23,7 +23,8 @@ const GESTURE_DIAGRAMS = {
   ),
   star: (
     <svg viewBox="0 0 80 80" className="gesture-svg">
-      <polygon points="40,5 49,30 75,30 54,47 62,73 40,57 18,73 26,47 5,30 31,30" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
+      {/* Pentagram: one-stroke star path top→bottom-right→upper-left→upper-right→bottom-left→top */}
+      <polyline points="40,5 62,73 5,28 75,28 18,73 40,5" fill="none" stroke="currentColor" strokeWidth="2" strokeDasharray="4 3" />
       <circle cx="40" cy="5" r="4" fill="currentColor" />
     </svg>
   ),

@@ -1,64 +1,67 @@
 /* === Bubblify === */
-.bubble-effect { position: relative; width: 100px; height: 120px; }
+.bubble-effect { position: relative; width: 120px; height: 140px; }
 .bubble {
-  width: 80px; height: 80px;
-  border: 4px solid rgba(6, 214, 160, 0.6);
+  width: 90px; height: 90px;
+  border: 4px solid rgba(6, 214, 160, 0.7);
   border-radius: 50%;
   position: absolute;
   bottom: 0; left: 10px;
-  animation: bubble-float 2s ease-in-out forwards;
-  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.3), transparent);
+  animation: bubble-float 3.5s ease-in-out forwards;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.4), transparent);
 }
-.bubble.small { width: 30px; height: 30px; left: 60px; bottom: 20px; animation-delay: 0.2s; }
-.bubble.tiny { width: 16px; height: 16px; left: 0; bottom: 40px; animation-delay: 0.4s; }
+.bubble.small { width: 40px; height: 40px; left: 70px; bottom: 20px; animation-delay: 0.3s; }
+.bubble.tiny { width: 20px; height: 20px; left: -5px; bottom: 40px; animation-delay: 0.6s; }
 
 @keyframes bubble-float {
-  0% { transform: translateY(0) scale(1); opacity: 1; }
-  70% { transform: translateY(-80px) scale(1.1); opacity: 0.8; }
-  85% { transform: translateY(-90px) scale(1.3); opacity: 0.4; }
-  100% { transform: translateY(-100px) scale(1.5); opacity: 0; }
+  0% { transform: translateY(0) scale(0.5); opacity: 0; }
+  10% { transform: translateY(0) scale(1); opacity: 1; }
+  60% { transform: translateY(-60px) scale(1.05); opacity: 0.9; }
+  80% { transform: translateY(-90px) scale(1.1); opacity: 0.7; }
+  90% { transform: translateY(-100px) scale(1.4); opacity: 0.3; }
+  100% { transform: translateY(-110px) scale(1.6); opacity: 0; }
 }
 
 /* === Pyro === */
-.fire-effect { position: relative; width: 100px; height: 80px; }
+.fire-effect { position: relative; width: 120px; height: 100px; }
 .flame-pixel {
   position: absolute;
   bottom: 0;
-  width: 8px; height: 8px;
+  width: 10px; height: 10px;
   background: #ef4444;
-  animation: flame-rise 0.6s ease-out infinite;
-  box-shadow: 0 0 6px #ef4444;
+  animation: flame-rise 0.8s ease-out infinite;
+  box-shadow: 0 0 8px #ef4444;
 }
-.flame-pixel:nth-child(odd) { background: #ff8c42; box-shadow: 0 0 6px #ff8c42; }
-.flame-pixel:nth-child(3n) { background: #f5c842; width: 6px; height: 6px; }
+.flame-pixel:nth-child(odd) { background: #ff8c42; box-shadow: 0 0 8px #ff8c42; width: 12px; height: 12px; }
+.flame-pixel:nth-child(3n) { background: #f5c842; width: 8px; height: 8px; box-shadow: 0 0 10px #f5c842; }
 
 @keyframes flame-rise {
   0% { transform: translateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-50px) scale(0.3); opacity: 0; }
+  100% { transform: translateY(-60px) scale(0.2); opacity: 0; }
 }
 
 /* === Zappify === */
-.lightning-effect { position: relative; width: 60px; height: 120px; }
+.lightning-effect { position: relative; width: 80px; height: 150px; }
 .bolt {
   position: absolute;
   top: 0; left: 0;
-  width: 60px; height: 100%;
+  width: 80px; height: 100%;
   background: #f5c842;
-  box-shadow: 0 0 15px #f5c842, 0 0 30px #f5c842;
-  animation: bolt-strike 0.3s ease-in forwards;
+  box-shadow: 0 0 20px #f5c842, 0 0 40px #f5c842, 0 0 60px rgba(245, 200, 66, 0.3);
+  animation: bolt-strike 0.5s ease-in forwards;
   clip-path: polygon(40% 0%, 60% 0%, 55% 35%, 80% 35%, 30% 100%, 45% 55%, 20% 55%);
 }
 .flash-overlay {
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(245, 200, 66, 0.15);
-  animation: flash 0.15s ease-out 2;
+  background: rgba(245, 200, 66, 0.2);
+  animation: flash 0.2s ease-out 3;
   pointer-events: none;
 }
 
 @keyframes bolt-strike {
   0% { opacity: 0; transform: scaleY(0); transform-origin: top; }
-  30% { opacity: 1; transform: scaleY(1); }
+  20% { opacity: 1; transform: scaleY(1); }
+  60% { opacity: 1; transform: scaleY(1); }
   100% { opacity: 0; }
 }
 
@@ -70,53 +73,68 @@
 /* === Shrinkify === */
 .shrink-stars {
   position: relative;
-  width: 100px;
-  height: 100px;
+  width: 120px;
+  height: 120px;
 }
 
 .shrink-star {
   position: absolute;
-  font-size: 16px;
+  font-size: 20px;
   color: #a855f7;
-  animation: star-pop 0.8s ease-out forwards;
-  text-shadow: 0 0 8px #a855f7;
+  animation: star-pop 1.5s ease-out forwards;
+  text-shadow: 0 0 12px #a855f7;
 }
 
 @keyframes star-pop {
   0% { transform: scale(0) rotate(0deg); opacity: 0; }
-  50% { transform: scale(1.5) rotate(180deg); opacity: 1; }
-  100% { transform: scale(0.5) rotate(360deg); opacity: 0; }
+  20% { transform: scale(1.8) rotate(90deg); opacity: 1; }
+  50% { transform: scale(1.2) rotate(220deg); opacity: 0.8; }
+  80% { transform: scale(0.8) rotate(320deg); opacity: 0.4; }
+  100% { transform: scale(0.3) rotate(360deg); opacity: 0; }
 }
 
 /* === Freezify === */
-.freeze-effect { position: relative; width: 100px; height: 100px; }
+.freeze-effect { position: relative; width: 120px; height: 120px; }
 .ice-block {
   position: absolute;
-  inset: 0;
-  border: 4px solid rgba(56, 189, 248, 0.7);
-  background: rgba(56, 189, 248, 0.15);
-  animation: ice-form 0.3s ease-out forwards, ice-crack 0.3s ease-in 1.8s forwards;
+  inset: -10px;
+  border: 5px solid rgba(56, 189, 248, 0.8);
+  background: rgba(56, 189, 248, 0.2);
+  box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.3), 0 0 15px rgba(56, 189, 248, 0.4);
+  animation: ice-form 0.4s ease-out forwards, ice-hold 2.5s ease 0.4s forwards, ice-crack 0.5s ease-in 3s forwards;
 }
 .ice-shard {
   position: absolute;
   bottom: 0;
-  width: 8px; height: 16px;
-  background: rgba(56, 189, 248, 0.6);
+  width: 10px; height: 20px;
+  background: rgba(56, 189, 248, 0.7);
   opacity: 0;
-  animation: shard-fly 0.4s ease-out forwards;
+  animation: shard-fly 0.6s ease-out 3s forwards;
+}
+.ice-shard:nth-child(odd) {
+  width: 8px; height: 14px;
+  background: rgba(186, 230, 253, 0.8);
 }
 
 @keyframes ice-form {
-  0% { opacity: 0; transform: scale(0.8); }
+  0% { opacity: 0; transform: scale(0.6); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ice-hold {
+  0% { opacity: 1; transform: scale(1); }
+  80% { opacity: 1; transform: scale(1); }
+  90% { opacity: 1; transform: scale(1.02); }
   100% { opacity: 1; transform: scale(1); }
 }
 
 @keyframes ice-crack {
-  0% { opacity: 1; }
-  100% { opacity: 0; transform: scale(1.2); }
+  0% { opacity: 1; border-color: rgba(56, 189, 248, 0.8); }
+  30% { opacity: 1; border-color: rgba(255, 255, 255, 0.9); }
+  100% { opacity: 0; transform: scale(1.3); border-color: rgba(56, 189, 248, 0); }
 }
 
 @keyframes shard-fly {
   0% { opacity: 1; transform: translateY(0) rotate(0deg); }
-  100% { opacity: 0; transform: translateY(-40px) translateX(20px) rotate(90deg); }
+  100% { opacity: 0; transform: translateY(-60px) translateX(30px) rotate(120deg); }
 }

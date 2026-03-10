@@ -48,6 +48,6 @@
   z-index: 20;
 }
 
-.effect-target-slimey { left: calc(50% - 30px); bottom: 60px; }
-.effect-target-batty { left: calc(50% - 35px); bottom: 120px; }
-.effect-target-puffin { left: calc(50% - 30px); bottom: 180px; }
+.effect-target-slimey { left: calc(25% - 10px); bottom: 60px; }
+.effect-target-batty { left: calc(60% - 10px); bottom: 160px; }
+.effect-target-puffin { left: calc(40% - 30px); bottom: 280px; }

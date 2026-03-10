@@ -100,19 +100,19 @@ function buildShadow() {
 const BOX_SHADOW = buildShadow();
 
 export default function Puffin({ state = 'idle' }) {
-  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : '';
+  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
 
   return (
     <div
       className={`monster-container ${stateClass}`}
       style={{
-        bottom: '180px',
-        left: 'calc(50% - 30px)',
+        bottom: '280px',
+        left: 'calc(40% - 30px)',
       }}
     >
       <div
         style={{
-          animation: 'float-updown 2s ease-in-out infinite, glow-pulse 1.5s ease-in-out infinite',
+          animation: state === 'frozen' ? 'none' : 'float-updown 2s ease-in-out infinite, glow-pulse 1.5s ease-in-out infinite',
         }}
       >
         <div

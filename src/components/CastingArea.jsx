@@ -230,10 +230,12 @@ export default function CastingArea() {
           if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         }, 300);
 
+        // Longer duration for freeze effect
+        const effectDuration = spell.id === 'freezify' ? 4500 : 3500;
         setTimeout(() => {
           dispatch({ type: 'CLEAR_CAST' });
           setResult(null);
-        }, 2500);
+        }, effectDuration);
       }
     } else {
       fizzle(points);

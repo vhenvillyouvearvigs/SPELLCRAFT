@@ -111,10 +111,10 @@ export default function Batty({ state = 'idle' }) {
     const interval = setInterval(() => {
       const nextPos = posRef.current + dirRef.current * 3;
 
-      if (nextPos > 60) {
+      if (nextPos > 130) {
         dirRef.current = -1;
         setDirection(-1);
-      } else if (nextPos < -60) {
+      } else if (nextPos < -130) {
         dirRef.current = 1;
         setDirection(1);
       }
@@ -126,25 +126,25 @@ export default function Batty({ state = 'idle' }) {
     return () => clearInterval(interval);
   }, []);
 
-  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : '';
+  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
 
   return (
     <div
       className={`monster-container ${stateClass}`}
       style={{
-        bottom: '120px',
-        left: `calc(50% + ${posX}px)`,
+        bottom: '160px',
+        left: `calc(60% + ${posX}px)`,
         transform: `scaleX(${direction})`,
       }}
     >
       <div
         style={{
-          animation: 'float-updown 1.5s ease-in-out infinite',
+          animation: state === 'frozen' ? 'none' : 'float-updown 1.5s ease-in-out infinite',
         }}
       >
         <div
           style={{
-            animation: 'flap 0.4s ease-in-out infinite',
+            animation: state === 'frozen' ? 'none' : 'flap 0.4s ease-in-out infinite',
           }}
         >
           <div

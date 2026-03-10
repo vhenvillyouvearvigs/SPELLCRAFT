@@ -122,10 +122,10 @@ export default function Slimey({ state = 'idle' }) {
     const interval = setInterval(() => {
       const nextPos = posRef.current + dirRef.current * 2;
 
-      if (nextPos > 50) {
+      if (nextPos > 120) {
         dirRef.current = -1;
         setDirection(-1);
-      } else if (nextPos < -50) {
+      } else if (nextPos < -120) {
         dirRef.current = 1;
         setDirection(1);
       }
@@ -137,20 +137,20 @@ export default function Slimey({ state = 'idle' }) {
     return () => clearInterval(interval);
   }, []);
 
-  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : '';
+  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
 
   return (
     <div
       className={`monster-container ${stateClass}`}
       style={{
         bottom: '60px',
-        left: `calc(50% + ${posX}px)`,
+        left: `calc(25% + ${posX}px)`,
         transform: `scaleX(${direction})`,
       }}
     >
       <div
         style={{
-          animation: 'idle-bounce 0.8s ease-in-out infinite',
+          animation: state === 'frozen' ? 'none' : 'idle-bounce 0.8s ease-in-out infinite',
         }}
       >
         <div

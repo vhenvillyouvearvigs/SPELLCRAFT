@@ -187,20 +187,23 @@ function makeZigzag() {
 }
 
 function makeStar() {
-  const pts = [];
-  const outerR = 100, innerR = 40;
-  const starPts = [];
-  for (let i = 0; i < 10; i++) {
-    const angle = (i * Math.PI / 5) - Math.PI / 2;
-    const r = i % 2 === 0 ? outerR : innerR;
-    starPts.push(new Point(Math.cos(angle) * r, Math.sin(angle) * r));
+  // One-stroke pentagram: draw a star the way people actually draw it
+  // Visit vertices in skip-one order: top → bottom-right → upper-left → upper-right → bottom-left → top
+  const R = 100;
+  const angles = [];
+  for (let i = 0; i < 5; i++) {
+    angles.push((i * 2 * Math.PI / 5) - Math.PI / 2);
   }
-  starPts.push(starPts[0]);
-  for (let i = 0; i < starPts.length - 1; i++) {
-    for (let t = 0; t <= 6; t++) {
+  // Pentagram order: 0 → 2 → 4 → 1 → 3 → 0
+  const order = [0, 2, 4, 1, 3, 0];
+  const verts = order.map(i => new Point(Math.cos(angles[i]) * R, Math.sin(angles[i]) * R));
+
+  const pts = [];
+  for (let i = 0; i < verts.length - 1; i++) {
+    for (let t = 0; t <= 10; t++) {
       pts.push(new Point(
-        starPts[i].x + (starPts[i + 1].x - starPts[i].x) * (t / 6),
-        starPts[i].y + (starPts[i + 1].y - starPts[i].y) * (t / 6),
+        verts[i].x + (verts[i + 1].x - verts[i].x) * (t / 10),
+        verts[i].y + (verts[i + 1].y - verts[i].y) * (t / 10),
       ));
     }
   }
@@ -297,11 +300,34 @@ export function createSpellRecognizer() {
   recognizer.addTemplate('zigzag', makeZigzag());
   recognizer.addTemplate('zigzag', reverseTemplate(makeZigzag));
 
-  // Star — multiple starting points + reverse
+  // Star (pentagram) — different starting vertices + reverse direction
   recognizer.addTemplate('star', makeStar());
-  recognizer.addTemplate('star', rotateTemplate(makeStar, 0.2));
-  recognizer.addTemplate('star', rotateTemplate(makeStar, 0.4));
   recognizer.addTemplate('star', reverseTemplate(makeStar));
+  // Pentagram starting from different vertices
+  const starOrders = [
+    [2, 4, 1, 3, 0, 2],  // start from vertex 2
+    [4, 1, 3, 0, 2, 4],  // start from vertex 4
+    [1, 3, 0, 2, 4, 1],  // start from vertex 1
+    [3, 0, 2, 4, 1, 3],  // start from vertex 3
+  ];
+  const R = 100;
+  const starAngles = [];
+  for (let si = 0; si < 5; si++) {
+    starAngles.push((si * 2 * Math.PI / 5) - Math.PI / 2);
+  }
+  for (const order of starOrders) {
+    const verts = order.map(i => new Point(Math.cos(starAngles[i]) * R, Math.sin(starAngles[i]) * R));
+    const pts = [];
+    for (let i = 0; i < verts.length - 1; i++) {
+      for (let t = 0; t <= 10; t++) {
+        pts.push(new Point(
+          verts[i].x + (verts[i + 1].x - verts[i].x) * (t / 10),
+          verts[i].y + (verts[i + 1].y - verts[i].y) * (t / 10),
+        ));
+      }
+    }
+    recognizer.addTemplate('star', pts);
+  }
 
   // Line — both directions
   recognizer.addTemplate('line', makeLine());
