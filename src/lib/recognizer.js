@@ -245,19 +245,67 @@ export class GestureRecognizer {
     }
 
     const score = 1 - bestDistance / HALF_DIAGONAL;
-    if (score > 0.65 && bestTemplate) {
+    if (score > 0.45 && bestTemplate) {
       return { name: bestTemplate.name, score };
     }
     return null;
   }
 }
 
+// Create rotated version of a template starting from a different point
+function rotateTemplate(makeFunc, startRatio) {
+  const pts = makeFunc();
+  const offset = Math.floor(pts.length * startRatio);
+  return [...pts.slice(offset), ...pts.slice(0, offset)];
+}
+
+// Reverse a template (draw in opposite direction)
+function reverseTemplate(makeFunc) {
+  return makeFunc().reverse();
+}
+
 export function createSpellRecognizer() {
   const recognizer = new GestureRecognizer();
+
+  // Circle — add multiple starting points + both directions
   recognizer.addTemplate('circle', makeCircle());
+  recognizer.addTemplate('circle', rotateTemplate(makeCircle, 0.25));
+  recognizer.addTemplate('circle', rotateTemplate(makeCircle, 0.5));
+  recognizer.addTemplate('circle', rotateTemplate(makeCircle, 0.75));
+  recognizer.addTemplate('circle', reverseTemplate(makeCircle));
+
+  // Triangle — multiple starting vertices + reverse
   recognizer.addTemplate('triangle', makeTriangle());
+  recognizer.addTemplate('triangle', reverseTemplate(makeTriangle));
+  // Triangle starting from different vertices
+  const triPts1 = [];
+  const triVerts1 = [
+    new Point(87, 50), new Point(-87, 50),
+    new Point(0, -100), new Point(87, 50),
+  ];
+  for (let i = 0; i < triVerts1.length - 1; i++) {
+    for (let t = 0; t <= 10; t++) {
+      triPts1.push(new Point(
+        triVerts1[i].x + (triVerts1[i + 1].x - triVerts1[i].x) * (t / 10),
+        triVerts1[i].y + (triVerts1[i + 1].y - triVerts1[i].y) * (t / 10),
+      ));
+    }
+  }
+  recognizer.addTemplate('triangle', triPts1);
+
+  // Zigzag + reverse
   recognizer.addTemplate('zigzag', makeZigzag());
+  recognizer.addTemplate('zigzag', reverseTemplate(makeZigzag));
+
+  // Star — multiple starting points + reverse
   recognizer.addTemplate('star', makeStar());
+  recognizer.addTemplate('star', rotateTemplate(makeStar, 0.2));
+  recognizer.addTemplate('star', rotateTemplate(makeStar, 0.4));
+  recognizer.addTemplate('star', reverseTemplate(makeStar));
+
+  // Line — both directions
   recognizer.addTemplate('line', makeLine());
+  recognizer.addTemplate('line', reverseTemplate(makeLine));
+
   return recognizer;
 }

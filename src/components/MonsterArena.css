@@ -16,7 +16,7 @@
 }
 
 .monster-wrapper {
-  position: relative;
+  /* No position constraints — let monster-container position absolute to .monster-arena */
 }
 
 .spell-target-shrinkify {
