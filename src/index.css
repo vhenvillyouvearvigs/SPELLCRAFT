@@ -1,0 +1,37 @@
+:root {
+  --bg-dark: #1a1a2e;
+  --bg-darker: #0f0f1a;
+  --panel-bg: #16213e;
+  --border-pixel: #e94560;
+  --accent-gold: #f5c842;
+  --accent-purple: #a855f7;
+  --accent-cyan: #06d6a0;
+  --text-primary: #e0e0e0;
+  --text-glow: #f5c842;
+  --font-pixel: 'Press Start 2P', monospace;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: var(--font-pixel);
+  overflow-x: hidden;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+img, canvas {
+  image-rendering: pixelated;
+}

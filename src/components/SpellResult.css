@@ -1,0 +1,26 @@
+.spell-result {
+  position: absolute;
+  top: 30%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 10;
+  animation: spell-appear 0.5s ease-out forwards;
+}
+
+.spell-result-name {
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  color: var(--spell-color, var(--accent-gold));
+  text-shadow:
+    3px 3px 0 rgba(0,0,0,0.8),
+    0 0 20px var(--spell-color, var(--accent-gold)),
+    0 0 40px var(--spell-color, var(--accent-gold));
+  white-space: nowrap;
+}
+
+@keyframes spell-appear {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}

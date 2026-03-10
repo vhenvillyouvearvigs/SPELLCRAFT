@@ -1,0 +1,24 @@
+.spell-stage {
+  display: flex;
+  height: calc(100vh - 52px);
+}
+
+.arena-panel {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bg-dark) 0%, #1e1e3a 100%);
+}
+
+.divider {
+  width: 4px;
+  background: var(--border-pixel);
+  box-shadow: 0 0 10px rgba(233, 69, 96, 0.3);
+}
+
+.casting-panel {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #1a1a3e 0%, var(--bg-darker) 100%);
+}

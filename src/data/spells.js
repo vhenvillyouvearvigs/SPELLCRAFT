@@ -1,0 +1,42 @@
+export const SPELLS = [
+  {
+    id: 'bubblify',
+    name: 'Bubblify',
+    gesture: 'circle',
+    effect: 'bubble',
+    description: 'Wraps the target in a magical bubble!',
+    color: '#06d6a0',
+  },
+  {
+    id: 'pyro',
+    name: 'Pyro',
+    gesture: 'triangle',
+    effect: 'fire',
+    description: 'Sets the target ablaze with pixel flames!',
+    color: '#ef4444',
+  },
+  {
+    id: 'zappify',
+    name: 'Zappify',
+    gesture: 'zigzag',
+    effect: 'lightning',
+    description: 'A bolt of lightning strikes the target!',
+    color: '#f5c842',
+  },
+  {
+    id: 'shrinkify',
+    name: 'Shrinkify',
+    gesture: 'star',
+    effect: 'shrink',
+    description: 'Shrinks the target to a tiny size!',
+    color: '#a855f7',
+  },
+  {
+    id: 'freezify',
+    name: 'Freezify',
+    gesture: 'line',
+    effect: 'freeze',
+    description: 'Encases the target in a block of ice!',
+    color: '#38bdf8',
+  },
+];
