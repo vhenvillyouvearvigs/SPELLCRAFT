@@ -37,6 +37,49 @@
   filter: saturate(1.5) brightness(1.2);
 }
 
+/* --- Startled (exclamation mark pop-up) --- */
+@keyframes startled-jump {
+  0%   { transform: scale(1) translateY(0); }
+  8%   { transform: scale(1.15, 0.85) translateY(4px); }
+  18%  { transform: scale(0.9, 1.15) translateY(-18px); }
+  30%  { transform: scale(1) translateY(0); }
+  40%  { transform: scale(1.05, 0.95) translateY(-8px); }
+  50%  { transform: scale(1) translateY(0); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+@keyframes exclamation-pop {
+  0%   { opacity: 0; transform: translateY(8px) scale(0.2); }
+  12%  { opacity: 1; transform: translateY(-6px) scale(1.4); }
+  24%  { opacity: 1; transform: translateY(0) scale(1); }
+  65%  { opacity: 1; transform: translateY(0) scale(1); }
+  80%  { opacity: 0.6; transform: translateY(-8px) scale(0.9); }
+  100% { opacity: 0; transform: translateY(-16px) scale(0.6); }
+}
+
+.monster-container.startled {
+  animation: startled-jump 1.8s ease-in-out;
+  filter: saturate(1.4) brightness(1.15);
+}
+
+.monster-container.startled::after {
+  content: '!';
+  position: absolute;
+  top: -24px;
+  left: 28px;
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--accent-gold);
+  text-shadow:
+    2px 0 0 var(--ink), -2px 0 0 var(--ink),
+    0 2px 0 var(--ink), 0 -2px 0 var(--ink),
+    2px 2px 0 var(--ink), -2px 2px 0 var(--ink),
+    2px -2px 0 var(--ink), -2px -2px 0 var(--ink);
+  animation: exclamation-pop 2s ease-out forwards;
+  z-index: 30;
+  pointer-events: none;
+}
+
 /* --- Hit Flash — longer, repeating strobe --- */
 @keyframes hit-flash {
   0%   { filter: brightness(1); }
@@ -87,6 +130,19 @@
   0%   { transform: scaleY(1); }
   50%  { transform: scaleY(0.85); }
   100% { transform: scaleY(1); }
+}
+
+/* --- Effect anchor (spell effects follow monster) --- */
+.monster-effect-anchor {
+  position: absolute;
+  top: 25px;
+  left: 30px;
+  pointer-events: none;
+  z-index: 20;
+}
+/* Center each effect container on the anchor point */
+.monster-effect-anchor > div {
+  transform: translate(-50%, -50%);
 }
 
 /* --- Glow Pulse (fire sprite) --- */

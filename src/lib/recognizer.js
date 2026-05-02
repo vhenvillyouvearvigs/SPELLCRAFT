@@ -218,6 +218,90 @@ function makeLine() {
   return pts;
 }
 
+function makeArrow() {
+  const pts = [];
+  // Stroke 1: shaft (left → right)
+  for (let i = 0; i <= 15; i++) {
+    pts.push(new Point(-100 + (180 * i / 15), 0));
+  }
+  // Stroke 2: arrowhead (top → tip → bottom)
+  const headVerts = [
+    new Point(30, -55), new Point(80, 0), new Point(30, 55),
+  ];
+  for (let i = 0; i < headVerts.length - 1; i++) {
+    for (let t = 0; t <= 10; t++) {
+      pts.push(new Point(
+        headVerts[i].x + (headVerts[i + 1].x - headVerts[i].x) * (t / 10),
+        headVerts[i].y + (headVerts[i + 1].y - headVerts[i].y) * (t / 10),
+      ));
+    }
+  }
+  return pts;
+}
+
+function makeSpiral() {
+  const pts = [];
+  const turns = 2.5;
+  const n = 60;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const angle = t * turns * 2 * Math.PI;
+    const r = 100 * (1 - t * 0.7);
+    pts.push(new Point(Math.cos(angle) * r, Math.sin(angle) * r));
+  }
+  return pts;
+}
+
+function makeRectangle() {
+  const pts = [];
+  const verts = [
+    new Point(-80, -60), new Point(80, -60),
+    new Point(80, 60), new Point(-80, 60), new Point(-80, -60),
+  ];
+  for (let i = 0; i < verts.length - 1; i++) {
+    for (let t = 0; t <= 10; t++) {
+      pts.push(new Point(
+        verts[i].x + (verts[i + 1].x - verts[i].x) * (t / 10),
+        verts[i].y + (verts[i + 1].y - verts[i].y) * (t / 10),
+      ));
+    }
+  }
+  return pts;
+}
+
+function makeWshape() {
+  const pts = [];
+  const verts = [
+    new Point(-80, -40), new Point(-30, 60),
+    new Point(0, -20), new Point(30, 60), new Point(80, -40),
+  ];
+  for (let i = 0; i < verts.length - 1; i++) {
+    for (let t = 0; t <= 10; t++) {
+      pts.push(new Point(
+        verts[i].x + (verts[i + 1].x - verts[i].x) * (t / 10),
+        verts[i].y + (verts[i + 1].y - verts[i].y) * (t / 10),
+      ));
+    }
+  }
+  return pts;
+}
+
+function makeCheck() {
+  const pts = [];
+  const verts = [
+    new Point(-80, -20), new Point(-20, 80), new Point(80, -80),
+  ];
+  for (let i = 0; i < verts.length - 1; i++) {
+    for (let t = 0; t <= 15; t++) {
+      pts.push(new Point(
+        verts[i].x + (verts[i + 1].x - verts[i].x) * (t / 15),
+        verts[i].y + (verts[i + 1].y - verts[i].y) * (t / 15),
+      ));
+    }
+  }
+  return pts;
+}
+
 export class GestureRecognizer {
   constructor() {
     this.templates = [];
@@ -228,9 +312,15 @@ export class GestureRecognizer {
   }
 
   recognize(points) {
-    if (points.length < 10) return null;
+    if (points.length < 15) return null;
 
     points = points.map(p => new Point(p.x, p.y));
+
+    // Measure straightness before normalization (path length / endpoint distance)
+    const pLen = pathLength(points);
+    const endDist = distance(points[0], points[points.length - 1]);
+    const straightness = endDist > 0 ? pLen / endDist : Infinity;
+
     points = normalize(points);
 
     let bestDistance = Infinity;
@@ -248,7 +338,9 @@ export class GestureRecognizer {
     }
 
     const score = 1 - bestDistance / HALF_DIAGONAL;
-    if (score > 0.45 && bestTemplate) {
+    if (score > 0.7 && bestTemplate) {
+      // Post-validation: check must have an angle (not a straight line)
+      if (bestTemplate.name === 'check' && straightness < 1.3) return null;
       return { name: bestTemplate.name, score };
     }
     return null;
@@ -329,9 +421,28 @@ export function createSpellRecognizer() {
     recognizer.addTemplate('star', pts);
   }
 
-  // Line — both directions
-  recognizer.addTemplate('line', makeLine());
-  recognizer.addTemplate('line', reverseTemplate(makeLine));
+  // Arrow (two-stroke: shaft + arrowhead) — both directions
+  recognizer.addTemplate('arrow', makeArrow());
+  recognizer.addTemplate('arrow', reverseTemplate(makeArrow));
+
+  // Spiral — both directions
+  recognizer.addTemplate('spiral', makeSpiral());
+  recognizer.addTemplate('spiral', reverseTemplate(makeSpiral));
+
+  // Rectangle — multiple starting corners + reverse
+  recognizer.addTemplate('rectangle', makeRectangle());
+  recognizer.addTemplate('rectangle', reverseTemplate(makeRectangle));
+  recognizer.addTemplate('rectangle', rotateTemplate(makeRectangle, 0.25));
+  recognizer.addTemplate('rectangle', rotateTemplate(makeRectangle, 0.5));
+  recognizer.addTemplate('rectangle', rotateTemplate(makeRectangle, 0.75));
+
+  // Check / V-shape — both directions
+  recognizer.addTemplate('check', makeCheck());
+  recognizer.addTemplate('check', reverseTemplate(makeCheck));
+
+  // W-shape — both directions
+  recognizer.addTemplate('wshape', makeWshape());
+  recognizer.addTemplate('wshape', reverseTemplate(makeWshape));
 
   return recognizer;
 }

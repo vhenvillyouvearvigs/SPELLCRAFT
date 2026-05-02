@@ -7,6 +7,7 @@ import './CastingArea.css';
 
 const MONSTERS = ['slimey', 'batty', 'puffin'];
 const recognizer = createSpellRecognizer();
+const STROKE_WAIT = 800; // ms to wait for next stroke before recognizing
 
 // Sparkle particle system
 class Sparkle {
@@ -38,8 +39,11 @@ export default function CastingArea() {
   const canvasRef = useRef(null);
   const sparkleCanvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
-  const pointsRef = useRef([]);
+  const pointsRef = useRef([]);           // current stroke
+  const completedStrokesRef = useRef([]); // finished strokes awaiting recognition
+  const strokeTimerRef = useRef(null);
   const [result, setResult] = useState(null);
+  const [waitingForStroke, setWaitingForStroke] = useState(false);
   const { state, dispatch } = useSpell();
   const sparklesRef = useRef([]);
   const mouseRef = useRef({ x: 0, y: 0, active: false });
@@ -60,7 +64,7 @@ export default function CastingArea() {
     return () => window.removeEventListener('resize', resize);
   }, []);
 
-  // Sparkle animation loop — runs continuously while mouse is in the area
+  // Sparkle animation loop
   useEffect(() => {
     const canvas = sparkleCanvasRef.current;
     if (!canvas) return;
@@ -69,29 +73,23 @@ export default function CastingArea() {
 
     const animate = (time) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      // Spawn new sparkles near cursor
       if (mouseRef.current.active && time - lastSpawn > 40) {
         sparklesRef.current.push(
           new Sparkle(mouseRef.current.x, mouseRef.current.y)
         );
         lastSpawn = time;
       }
-
-      // Update and draw sparkles
       sparklesRef.current = sparklesRef.current.filter(s => s.life > 0);
       for (const s of sparklesRef.current) {
         s.update();
         s.draw(ctx);
       }
-
       animFrameRef.current = requestAnimationFrame(animate);
     };
     animFrameRef.current = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(animFrameRef.current);
   }, []);
 
-  // Track mouse position for sparkles (even when not drawing)
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
     mouseRef.current.x = e.clientX - rect.left;
@@ -100,39 +98,38 @@ export default function CastingArea() {
   };
 
   const handleMouseEnter = () => { mouseRef.current.active = true; };
-  const handleMouseLeave = () => {
-    mouseRef.current.active = false;
-    if (isDrawing) handlePointerUp();
-  };
+  const handleMouseLeave = () => { mouseRef.current.active = false; };
 
-  // Draw glowing trail
-  const drawTrail = useCallback((currentPoints) => {
+  // Draw all strokes (completed + current)
+  const drawAllStrokes = useCallback((completed, current) => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (currentPoints.length < 2) return;
 
-    for (let width = 14; width >= 2; width -= 2) {
-      ctx.beginPath();
-      ctx.moveTo(currentPoints[0].x, currentPoints[0].y);
-      for (let i = 1; i < currentPoints.length; i++) {
-        ctx.lineTo(currentPoints[i].x, currentPoints[i].y);
+    const allStrokes = [...completed, current].filter(s => s.length >= 2);
+    for (const stroke of allStrokes) {
+      for (let width = 14; width >= 2; width -= 2) {
+        ctx.beginPath();
+        ctx.moveTo(stroke[0].x, stroke[0].y);
+        for (let i = 1; i < stroke.length; i++) {
+          ctx.lineTo(stroke[i].x, stroke[i].y);
+        }
+        ctx.strokeStyle = width > 10
+          ? 'rgba(245, 200, 66, 0.1)'
+          : width > 6
+            ? 'rgba(245, 200, 66, 0.3)'
+            : width > 3
+              ? 'rgba(245, 200, 66, 0.6)'
+              : '#f5c842';
+        ctx.lineWidth = width;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
       }
-      ctx.strokeStyle = width > 10
-        ? 'rgba(245, 200, 66, 0.1)'
-        : width > 6
-          ? 'rgba(245, 200, 66, 0.3)'
-          : width > 3
-            ? 'rgba(245, 200, 66, 0.6)'
-            : '#f5c842';
-      ctx.lineWidth = width;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke();
     }
 
-    // Extra sparkles while drawing
-    const recent = currentPoints.slice(-8);
+    // Sparkles on current stroke tip
+    const recent = current.slice(-8);
     recent.forEach((p, i) => {
       const size = 1 + Math.random() * 4;
       ctx.fillStyle = `rgba(255, 255, 255, ${0.2 + i * 0.1})`;
@@ -144,12 +141,12 @@ export default function CastingArea() {
     });
   }, []);
 
-  const fizzle = useCallback((lastPoints) => {
+  const fizzle = useCallback((allPoints) => {
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     let frame = 0;
     const maxFrames = 20;
-    const pts = [...lastPoints];
+    const pts = [...allPoints];
 
     const animate = () => {
       frame++;
@@ -188,8 +185,22 @@ export default function CastingArea() {
 
   const handlePointerDown = (e) => {
     if (state.activeCast) return;
+    canvasRef.current.setPointerCapture(e.pointerId);
+
+    // If waiting for next stroke, cancel the recognition timer
+    if (strokeTimerRef.current) {
+      clearTimeout(strokeTimerRef.current);
+      strokeTimerRef.current = null;
+    }
+
+    // If NOT continuing a multi-stroke gesture, reset everything
+    if (!waitingForStroke) {
+      completedStrokesRef.current = [];
+      setResult(null);
+    }
+
+    setWaitingForStroke(false);
     setIsDrawing(true);
-    setResult(null);
     const rect = canvasRef.current.getBoundingClientRect();
     pointsRef.current = [{ x: e.clientX - rect.left, y: e.clientY - rect.top }];
   };
@@ -199,9 +210,8 @@ export default function CastingArea() {
     const rect = canvasRef.current.getBoundingClientRect();
     const p = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     pointsRef.current.push(p);
-    drawTrail(pointsRef.current);
+    drawAllStrokes(completedStrokesRef.current, pointsRef.current);
 
-    // Burst sparkles while drawing
     for (let i = 0; i < 2; i++) {
       sparklesRef.current.push(new Sparkle(p.x, p.y));
     }
@@ -210,8 +220,29 @@ export default function CastingArea() {
   const handlePointerUp = () => {
     if (!isDrawing) return;
     setIsDrawing(false);
-    const points = pointsRef.current;
 
+    // Save this stroke
+    const stroke = [...pointsRef.current];
+    pointsRef.current = [];
+    completedStrokesRef.current = [...completedStrokesRef.current, stroke];
+
+    // Keep the trail visible, show waiting state
+    drawAllStrokes(completedStrokesRef.current, []);
+    setWaitingForStroke(true);
+
+    // Wait for next stroke or recognize
+    strokeTimerRef.current = setTimeout(() => {
+      strokeTimerRef.current = null;
+      setWaitingForStroke(false);
+
+      // Concatenate all strokes into one point array
+      const allPoints = completedStrokesRef.current.flat();
+      completedStrokesRef.current = [];
+      processGesture(allPoints);
+    }, STROKE_WAIT);
+  };
+
+  const processGesture = (points) => {
     const match = recognizer.recognize(points);
     if (match) {
       const spell = SPELLS.find(s => s.gesture === match.name);
@@ -230,7 +261,6 @@ export default function CastingArea() {
           if (ctx) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
         }, 300);
 
-        // Longer duration for freeze effect
         const effectDuration = spell.id === 'freezify' ? 4500 : 3500;
         setTimeout(() => {
           dispatch({ type: 'CLEAR_CAST' });
@@ -239,8 +269,11 @@ export default function CastingArea() {
       }
     } else {
       fizzle(points);
+      if (points.length >= 15) {
+        setResult({ name: 'Wrong move... try again!', color: '#888', isFail: true });
+        setTimeout(() => setResult(null), 4000);
+      }
     }
-    pointsRef.current = [];
   };
 
   return (
@@ -250,7 +283,7 @@ export default function CastingArea() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div className="casting-label">Draw a spell!</div>
+      <div className="casting-label">{waitingForStroke ? 'Keep drawing or wait...' : 'Draw a spell!'}</div>
       <canvas
         ref={canvasRef}
         className="casting-canvas"
@@ -259,7 +292,7 @@ export default function CastingArea() {
         onPointerUp={handlePointerUp}
       />
       <canvas ref={sparkleCanvasRef} className="sparkle-canvas" />
-      {result && <SpellResult spell={result} />}
+      {result && <SpellResult spell={result} isFail={result.isFail} />}
     </div>
   );
 }

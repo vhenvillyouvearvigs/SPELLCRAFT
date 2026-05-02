@@ -1,13 +1,21 @@
 :root {
-  --bg-dark: #1a1a2e;
-  --bg-darker: #0f0f1a;
-  --panel-bg: #16213e;
-  --border-pixel: #e94560;
+  /* Reference palette — warm stone RPG */
+  --stone: #d5d0c4;
+  --stone-light: #f4f0e6;
+  --stone-dark: #8f8a7e;
+  --ink: #1c1c1c;
+  --parchment: #eed9b3;
+  --bg-blue: #2d5a88;
+  --bg-green: #4b8b4b;
+  --banner-orange: #ca4f25;
+  --banner-orange-dark: #9c3614;
+  --banner-purple: #5f4369;
+  --banner-purple-light: #85648e;
   --accent-gold: #f5c842;
   --accent-purple: #a855f7;
   --accent-cyan: #06d6a0;
-  --text-primary: #e0e0e0;
-  --text-glow: #f5c842;
+  --text-primary: #1c1c1c;
+  --text-light: #f4f0e6;
   --font-pixel: 'Press Start 2P', monospace;
 }
 
@@ -15,6 +23,8 @@
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html {
@@ -22,14 +32,37 @@ html {
 }
 
 body {
-  background-color: var(--bg-dark);
+  background-color: var(--bg-blue);
   color: var(--text-primary);
   font-family: var(--font-pixel);
   overflow-x: hidden;
+  image-rendering: pixelated;
+  /* Diamond tile pattern from reference */
   background-image:
-    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
-  background-size: 16px 16px;
+    linear-gradient(45deg, var(--bg-green) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--bg-green) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--bg-green) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--bg-green) 75%);
+  background-size: 64px 64px;
+  background-position: 0 0, 0 32px, 32px -32px, -32px 0px;
+}
+
+/* CRT scanline + vignette overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent 0px,
+      transparent 2px,
+      rgba(0, 0, 0, 0.03) 2px,
+      rgba(0, 0, 0, 0.03) 4px
+    ),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.25) 100%);
+  pointer-events: none;
+  z-index: 10000;
 }
 
 img, canvas {

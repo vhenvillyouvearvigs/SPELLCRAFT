@@ -1,20 +1,9 @@
+import { useState, useEffect, useRef } from 'react';
+import SpellEffects from '../effects/SpellEffects';
 import './monsters.css';
 
 const PX = 6;
 
-/*
- * ~8x10 fire sprite with flame top, cute face, and flame tail.
- * Drawn with box-shadow pixel art.
- *
- * Color key:
- *   A = #ff6b35  (primary orange)
- *   B = #ff8c42  (medium orange)
- *   C = #ffb347  (light/yellow orange)
- *   D = #e85d26  (dark orange)
- *   E = #cc4a1a  (darkest orange)
- *   W = #ffffff  (eye white)
- *   P = #1a1a2e  (pupil)
- */
 function buildShadow() {
   const pixels = [
     // Row 0 — flame tip
@@ -100,37 +89,58 @@ function buildShadow() {
 const BOX_SHADOW = buildShadow();
 
 export default function Puffin({ state = 'idle', spellClass = '' }) {
-  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
+  const [posX, setPosX] = useState(0);
+  const [posY, setPosY] = useState(0);
+  const dirRef = useRef(1);
+  const posRef = useRef(0);
+  const timeRef = useRef(0);
+
+  useEffect(() => {
+    if (state === 'frozen' || state === 'hit') return;
+    const interval = setInterval(() => {
+      // Gentle X drift — slow and dreamy
+      const nextX = posRef.current + dirRef.current * 0.8;
+      if (nextX > 50) dirRef.current = -1;
+      else if (nextX < -50) dirRef.current = 1;
+      posRef.current += dirRef.current * 0.8;
+      setPosX(posRef.current);
+
+      // Y movement — lazy floating bob
+      timeRef.current += 0.04;
+      setPosY(Math.sin(timeRef.current) * 15);
+    }, 140);
+
+    return () => clearInterval(interval);
+  }, [state]);
+
+  const stateClass = state === 'shocked' ? 'shocked' : state === 'startled' ? 'startled' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
 
   return (
     <div
-      className={`monster-container ${stateClass} ${spellClass}`}
+      className={`monster-container ${stateClass}`}
       style={{
-        bottom: '280px',
-        left: 'calc(40% - 30px)',
+        bottom: `${280 + posY}px`,
+        left: `calc(40% + ${posX}px)`,
       }}
     >
-      <div
-        style={{
-          animation: state === 'frozen' ? 'none' : 'float-updown 2s ease-in-out infinite, glow-pulse 1.5s ease-in-out infinite',
-        }}
-      >
+      {/* Spell animation wrapper */}
+      <div className={spellClass || undefined} style={{ transformOrigin: '21px 27px' }}>
         <div
-          className="monster-sprite"
-          style={{ boxShadow: BOX_SHADOW }}
-        />
-      </div>
-      <div
-        style={{
-          marginTop: `${10 * PX + 8}px`,
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: '8px',
-          color: '#ffb347',
-          textAlign: 'center',
-          width: `${8 * PX}px`,
-        }}
-      >
-        Puffin
+          style={{
+            position: 'relative',
+            animation: state === 'frozen' ? 'none' : 'glow-pulse 1.5s ease-in-out infinite',
+          }}
+        >
+          <div
+            className="monster-sprite"
+            style={{ boxShadow: BOX_SHADOW }}
+          />
+          {(state === 'hit' || state === 'frozen') && (
+            <div className="monster-effect-anchor" style={{ top: 27, left: 21 }}>
+              <SpellEffects />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );

@@ -1,20 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
+import SpellEffects from '../effects/SpellEffects';
 import './monsters.css';
 
 const PX = 6;
 
-/*
- * ~12x8 purple bat sprite, drawn with box-shadow pixel art.
- * Features: pointed ears, yellow eyes, fangs, spread wings.
- *
- * Color key:
- *   A = #7c3aed  (primary purple)
- *   B = #8b5cf6  (medium purple)
- *   C = #a78bfa  (light purple)
- *   D = #6d28d9  (dark purple)
- *   Y = #ffff00  (yellow eyes)
- *   W = #ffffff  (fangs / eye highlights)
- */
 function buildShadow() {
   const pixels = [
     // Row 0 — ear tips
@@ -103,68 +92,61 @@ const BOX_SHADOW = buildShadow();
 
 export default function Batty({ state = 'idle', spellClass = '' }) {
   const [posX, setPosX] = useState(0);
-  const [direction, setDirection] = useState(1);
+  const [posY, setPosY] = useState(0);
+  const [facingRight, setFacingRight] = useState(true);
   const dirRef = useRef(1);
   const posRef = useRef(0);
+  const timeRef = useRef(0);
 
   useEffect(() => {
+    if (state === 'frozen' || state === 'hit') return;
     const interval = setInterval(() => {
-      const nextPos = posRef.current + dirRef.current * 3;
-
-      if (nextPos > 130) {
-        dirRef.current = -1;
-        setDirection(-1);
-      } else if (nextPos < -130) {
-        dirRef.current = 1;
-        setDirection(1);
-      }
-
-      posRef.current += dirRef.current * 3;
+      // X movement — fast, erratic
+      const nextX = posRef.current + dirRef.current * 4;
+      if (nextX > 160) { dirRef.current = -1; setFacingRight(false); }
+      else if (nextX < -160) { dirRef.current = 1; setFacingRight(true); }
+      posRef.current += dirRef.current * 4;
       setPosX(posRef.current);
-    }, 120);
+
+      // Y movement — quick sinusoidal bob
+      timeRef.current += 0.12;
+      setPosY(Math.sin(timeRef.current) * 30);
+    }, 70);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [state]);
 
-  const stateClass = state === 'shocked' ? 'shocked' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
+  const stateClass = state === 'shocked' ? 'shocked' : state === 'startled' ? 'startled' : state === 'hit' ? 'hit' : state === 'frozen' ? 'frozen' : '';
 
   return (
     <div
-      className={`monster-container ${stateClass} ${spellClass}`}
+      className={`monster-container ${stateClass}`}
       style={{
-        bottom: '160px',
+        bottom: `${160 + posY}px`,
         left: `calc(60% + ${posX}px)`,
-        transform: `scaleX(${direction})`,
       }}
     >
-      <div
-        style={{
-          animation: state === 'frozen' ? 'none' : 'float-updown 1.5s ease-in-out infinite',
-        }}
-      >
-        <div
-          style={{
-            animation: state === 'frozen' ? 'none' : 'flap 0.4s ease-in-out infinite',
-          }}
-        >
+      {/* Direction flip wrapper — OUTSIDE spell wrapper so transformOrigin stays correct */}
+      <div style={{ transform: `scaleX(${facingRight ? 1 : -1})` }}>
+        {/* Spell animation wrapper */}
+        <div className={spellClass || undefined} style={{ transformOrigin: '33px 21px' }}>
           <div
-            className="monster-sprite"
-            style={{ boxShadow: BOX_SHADOW }}
-          />
+            style={{
+              position: 'relative',
+              animation: state === 'frozen' ? 'none' : 'flap 0.4s ease-in-out infinite',
+            }}
+          >
+            <div
+              className="monster-sprite"
+              style={{ boxShadow: BOX_SHADOW }}
+            />
+            {(state === 'hit' || state === 'frozen') && (
+              <div className="monster-effect-anchor" style={{ top: 21, left: 33 }}>
+                <SpellEffects />
+              </div>
+            )}
+          </div>
         </div>
-      </div>
-      <div
-        style={{
-          marginTop: `${8 * PX + 8}px`,
-          fontFamily: '"Press Start 2P", monospace',
-          fontSize: '8px',
-          color: '#a78bfa',
-          textAlign: 'center',
-          width: `${12 * PX}px`,
-          transform: `scaleX(${direction})`,
-        }}
-      >
-        Batty
       </div>
     </div>
   );
